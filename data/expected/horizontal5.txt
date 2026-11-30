@@ -1,0 +1,10 @@
+# Expected maximal segments for horizontal5.txt
+# points: 25
+# segments: 6
+# brute: no   (Brute is only required to work when no 5+ points are collinear)
+(4000, 3500) -> (31000, 3500)
+(4000, 9500) -> (31000, 9500)
+(31000, 9500) -> (25000, 27500)
+(14000, 15500) -> (29000, 15500)
+(18000, 21500) -> (27000, 21500)
+(8000, 27500) -> (25000, 27500)

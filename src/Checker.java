@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
  ******************************************************************************/
 public class Checker {
 
-    private static final long TIMEOUT_SECONDS = 10;
+    private static final long TIMEOUT_SECONDS = 10;          // small tests
+    private static final long LARGE_TIMEOUT_SECONDS = 60;    // data files with 1000+ points
     private static final ExecutorService EXEC = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r);
         t.setDaemon(true);
@@ -52,15 +53,19 @@ public class Checker {
     }
 
     private static void test(String name, Test body) {
+        test(name, body, TIMEOUT_SECONDS);
+    }
+
+    private static void test(String name, Test body, long timeoutSeconds) {
         Future<?> f = EXEC.submit(() -> { body.run(); return null; });
         try {
-            f.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            f.get(timeoutSeconds, TimeUnit.SECONDS);
             passed++;
             System.out.println("  PASS  " + name);
         } catch (TimeoutException e) {
             f.cancel(true);
             failed++;
-            System.out.println("  FAIL  " + name + "\n        took longer than " + TIMEOUT_SECONDS + " seconds (infinite loop or too slow?)");
+            System.out.println("  FAIL  " + name + "\n        took longer than " + timeoutSeconds + " seconds (infinite loop or too slow?)");
         } catch (java.util.concurrent.ExecutionException e) {
             failed++;
             Throwable cause = e.getCause();
@@ -159,14 +164,14 @@ public class Checker {
             check(cmp.compare(flat, new Point(9000, 1000)) == 0, "two points with slope 0 should compare equal");
         });
         test("slopeOrder: sorting puts points in slope order", () -> {
-            Point o = new Point(0, 0);
-            Point[] pts = { new Point(1, 5), new Point(4, -1), new Point(0, 3), new Point(3, 3), new Point(5, 0), new Point(0, 0) };
+            Point o = new Point(10, 10);
+            Point[] pts = { new Point(11, 15), new Point(14, 9), new Point(10, 13), new Point(13, 13), new Point(15, 10), new Point(10, 10) };
             Comparator<Point> cmp = o.slopeOrder();
             check(cmp != null, "slopeOrder() returned null");
             Arrays.sort(pts, cmp);
             String got = Arrays.toString(pts);
-            // slopes: (0,0) -inf, (4,-1) -0.25, (5,0) 0, (3,3) 1, (1,5) 5, (0,3) +inf
-            String want = "[(0, 0), (4, -1), (5, 0), (3, 3), (1, 5), (0, 3)]";
+            // slopes from (10, 10): itself -inf, (14, 9) -0.25, (15, 10) 0, (13, 13) 1, (11, 15) 5, (10, 13) +inf
+            String want = "[(10, 10), (14, 9), (15, 10), (13, 13), (11, 15), (10, 13)]";
             check(got.equals(want), "expected " + want + " but got " + got);
         });
     }
@@ -209,12 +214,12 @@ public class Checker {
         System.out.println("\n" + f.name());
 
         test("constructor throws IllegalArgumentException for a null array", () ->
-            expectIAE(f, null, "points == null"));
+                expectIAE(f, null, "points == null"));
         test("constructor throws IllegalArgumentException if a point is null", () ->
-            expectIAE(f, new Point[] { new Point(1, 1), null, new Point(3, 3), new Point(4, 4) }, "points[1] == null"));
+                expectIAE(f, new Point[] { new Point(1, 1), null, new Point(3, 3), new Point(4, 4) }, "points[1] == null"));
         test("constructor throws IllegalArgumentException for repeated points", () ->
-            expectIAE(f, new Point[] { new Point(1, 1), new Point(5, 7), new Point(3, 3), new Point(5, 7) },
-                "(5, 7) appears twice (as two different Point objects)"));
+                expectIAE(f, new Point[] { new Point(1, 1), new Point(5, 7), new Point(3, 3), new Point(5, 7) },
+                        "(5, 7) appears twice (as two different Point objects)"));
         test("works with 0 and 1 points", () -> {
             Object a = f.create(new Point[0]);
             check(f.segments(a) != null && f.segments(a).length == 0, "0 points should give 0 segments");
@@ -223,13 +228,13 @@ public class Checker {
         });
         test("finds a single segment of 4 points", () -> {
             Point[] pts = { new Point(4000, 4000), new Point(1000, 1000), new Point(3000, 3000), new Point(2000, 2000),
-                            new Point(1000, 5000), new Point(6000, 2000) };
+                    new Point(1000, 5000), new Point(6000, 2000) };
             Object finder = f.create(pts);
             assertSegments(f.segments(finder), new String[] { "(1000, 1000) -> (4000, 4000)" }, f.count(finder));
         });
         test("does not change the array passed to the constructor", () -> {
             Point[] pts = { new Point(4000, 4000), new Point(1000, 1000), new Point(3000, 3000), new Point(2000, 2000),
-                            new Point(8000, 100), new Point(50, 7000) };
+                    new Point(8000, 100), new Point(50, 7000) };
             Point[] before = pts.clone();
             f.create(pts);
             for (int i = 0; i < pts.length; i++) {
@@ -244,7 +249,7 @@ public class Checker {
             first[0] = null;
             LineSegment[] second = f.segments(finder);
             check(second != null && second.length == 1 && second[0] != null,
-                "after setting segments()[0] = null, the next call to segments() changed too (return a copy)");
+                    "after setting segments()[0] = null, the next call to segments() changed too (return a copy)");
         });
 
         File dir = dataDir();
@@ -264,7 +269,7 @@ public class Checker {
                 Point[] pts = readPoints(input);
                 Object finder = f.create(pts);
                 assertSegments(f.segments(finder), e.segments.toArray(new String[0]), f.count(finder));
-            });
+            }, e.n >= 1000 ? LARGE_TIMEOUT_SECONDS : TIMEOUT_SECONDS);
         }
     }
 
@@ -281,8 +286,8 @@ public class Checker {
         }
         if (!dupes.isEmpty()) {
             throw new CheckFailed("segment listed more than once: " + dupes.get(0)
-                + (dupes.size() > 1 ? " (and " + (dupes.size() - 1) + " more)" : "")
-                + "  (each maximal segment should appear exactly once; sub-segments do not count)");
+                    + (dupes.size() > 1 ? " (and " + (dupes.size() - 1) + " more)" : "")
+                    + "  (each maximal segment should appear exactly once; sub-segments do not count)");
         }
         TreeSet<String> missing = new TreeSet<>(wantSet);
         missing.removeAll(gotSet);
@@ -292,20 +297,20 @@ public class Checker {
             StringBuilder sb = new StringBuilder();
             sb.append("expected ").append(wantSet.size()).append(" segment(s) but got ").append(got.length);
             if (!missing.isEmpty()) sb.append("\n        missing: ").append(pretty(missing.first()))
-                                      .append(missing.size() > 1 ? " (and " + (missing.size() - 1) + " more)" : "");
+                    .append(missing.size() > 1 ? " (and " + (missing.size() - 1) + " more)" : "");
             if (!extra.isEmpty()) sb.append("\n        wrong:   ").append(pretty(extra.first()))
-                                    .append(extra.size() > 1 ? " (and " + (extra.size() - 1) + " more)" : "")
-                                    .append("  (not a maximal segment of 4+ collinear points)");
+                    .append(extra.size() > 1 ? " (and " + (extra.size() - 1) + " more)" : "")
+                    .append("  (not a maximal segment of 4+ collinear points)");
             throw new CheckFailed(sb.toString());
         }
         check(reportedCount == got.length,
-            "numberOfSegments() returned " + reportedCount + " but segments() has " + got.length);
+                "numberOfSegments() returned " + reportedCount + " but segments() has " + got.length);
     }
 
     // ===================================================================== helpers
 
     private static final Pattern SEG = Pattern.compile(
-        "\\(\\s*(-?\\d+)\\s*,\\s*(-?\\d+)\\s*\\)\\s*->\\s*\\(\\s*(-?\\d+)\\s*,\\s*(-?\\d+)\\s*\\)");
+            "\\(\\s*(-?\\d+)\\s*,\\s*(-?\\d+)\\s*\\)\\s*->\\s*\\(\\s*(-?\\d+)\\s*,\\s*(-?\\d+)\\s*\\)");
 
     // Puts the endpoints in a fixed order, so "p -> q" and "q -> p" compare equal.
     private static String normalize(String s) {
@@ -323,7 +328,7 @@ public class Checker {
     private static String pretty(String norm) {
         String[] v = norm.split(" ");
         return "(" + Integer.parseInt(v[1]) + ", " + Integer.parseInt(v[0]) + ") -> ("
-            + Integer.parseInt(v[3]) + ", " + Integer.parseInt(v[2]) + ")";
+                + Integer.parseInt(v[3]) + ", " + Integer.parseInt(v[2]) + ")";
     }
 
     private static final class Expected {

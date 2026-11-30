@@ -1,0 +1,10 @@
+# Expected maximal segments for vertical5.txt
+# points: 25
+# segments: 6
+# brute: no   (Brute is only required to work when no 5+ points are collinear)
+(3500, 4000) -> (3500, 31000)
+(9500, 4000) -> (9500, 31000)
+(27500, 8000) -> (27500, 25000)
+(15500, 14000) -> (15500, 29000)
+(21500, 18000) -> (21500, 27000)
+(27500, 25000) -> (9500, 31000)

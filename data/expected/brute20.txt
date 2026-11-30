@@ -1,0 +1,7 @@
+# Expected maximal segments for brute20.txt
+# points: 20
+# segments: 3
+# brute: yes   (Brute is only required to work when no 5+ points are collinear)
+(24664, 5001) -> (25708, 6264)
+(20008, 13550) -> (19144, 18848)
+(26254, 14149) -> (26032, 16483)

@@ -1,0 +1,5 @@
+# Expected maximal segments for input6.txt
+# points: 6
+# segments: 1
+# brute: no   (Brute is only required to work when no 5+ points are collinear)
+(14000, 10000) -> (32000, 10000)

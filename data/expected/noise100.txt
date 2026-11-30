@@ -1,0 +1,4 @@
+# Expected maximal segments for noise100.txt
+# points: 100
+# segments: 0
+# brute: yes   (Brute is only required to work when no 5+ points are collinear)
