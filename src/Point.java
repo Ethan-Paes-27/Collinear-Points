@@ -2,7 +2,7 @@
  *  Compilation:  javac Point.java
  *  Execution:    java Point
  *  Dependencies: none
- *  
+ *
  *  An immutable data type for points in the plane.
  *  For use on Coursera, Algorithms Part I programming assignment.
  *
@@ -59,8 +59,15 @@ public class Point implements Comparable<Point> {
      * @return the slope between this point and the specified point
      */
     public double slopeTo(Point that) {
-        /* YOUR CODE HERE */
-        return 0.0;
+        if (this.x == that.x) {
+            return (this.y == that.y) ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
+        }
+
+        if (this.y == that.y) {
+            return 0.0;
+        }
+
+        return (double) (that.y - this.y) / (that.x - this.x);
     }
 
     /**
@@ -76,8 +83,7 @@ public class Point implements Comparable<Point> {
      *         argument point
      */
     public int compareTo(Point that) {
-        /* YOUR CODE HERE */
-        return 0;
+        return this.y > that.y ? 1 : (this.y < that.y ? -1 : (Double.compare(this.x, that.x)));
     }
 
     /**
@@ -87,8 +93,7 @@ public class Point implements Comparable<Point> {
      * @return the Comparator that defines this ordering on points
      */
     public Comparator<Point> slopeOrder() {
-        /* YOUR CODE HERE */
-        return null;
+        return (p1, p2) -> Double.compare(this.slopeTo(p1), this.slopeTo(p2));
     }
 
 

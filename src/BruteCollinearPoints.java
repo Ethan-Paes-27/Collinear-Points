@@ -40,7 +40,7 @@ public class BruteCollinearPoints {
      *         or contains a repeated point
      */
     public BruteCollinearPoints(Point[] points) {
-        // TODO
+
     }
 
     /**
