@@ -345,7 +345,7 @@ public class Checker {
                 String line = in.nextLine().trim();
                 if (line.isEmpty()) continue;
                 if (line.startsWith("# points:")) e.n = Integer.parseInt(line.substring(9).trim());
-                else if (line.startsWith("# brute:")) e.bruteOk = line.substring(8).trim().equals("yes");
+                else if (line.startsWith("# brute:")) e.bruteOk = line.substring(8).trim().startsWith("yes");
                 else if (!line.startsWith("#")) e.segments.add(line);
             }
         } catch (FileNotFoundException ex) {
