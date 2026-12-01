@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+
 /******************************************************************************
  *  BruteCollinearPoints.java                         *** STUDENT FILE ***
  *
@@ -30,7 +33,9 @@
  ******************************************************************************/
 public class BruteCollinearPoints {
 
-    // TODO: add your instance variables here
+    private Point[] points;
+    int size;
+    LineSegment[] ls;
 
     /**
      * Finds all line segments containing 4 points.
@@ -40,22 +45,75 @@ public class BruteCollinearPoints {
      *         or contains a repeated point
      */
     public BruteCollinearPoints(Point[] points) {
+        if (points == null) {
+            throw new IllegalArgumentException();
+        }
 
+        size = points.length;
+        this.points = new Point[size];
+
+
+        for (int i = 0; i < size; i++) {
+            if (points[i] != null) {
+                this.points[i] = points[i];
+            }
+            else {
+                throw new IllegalArgumentException();
+            }
+
+            for (int j = i-1; j >= 0; j--) {
+                if (this.points[j].compareTo(this.points[i]) == 0) {
+                    throw new IllegalArgumentException();
+                }
+            }
+        }
+
+        Arrays.sort(this.points);
+
+        ls = solveSegments();
     }
 
     /**
      * Returns the number of line segments.
      */
     public int numberOfSegments() {
-        // TODO: replace this line with your code
-        return 0;
+        return ls.length;
     }
 
     /**
      * Returns the line segments, each one exactly once.
      */
     public LineSegment[] segments() {
-        // TODO: replace this line with your code
-        return new LineSegment[0];
+        return Arrays.copyOf(ls, ls.length);
+    }
+
+    private LineSegment[] solveSegments() {
+        ArrayList<LineSegment> ls = new ArrayList<>();
+
+        for (int i = 0; i < size; i++) {
+            for (int j = i + 1; j < size; j++) {
+                double slope1 = points[i].slopeTo(points[j]);
+
+                for (int k = j + 1; k < size; k++) {
+                    if (points[j].slopeTo(points[k]) != slope1) {
+                        continue;
+                    }
+
+                    for (int l = k + 1; l < size; l++) {
+                        if (points[k].slopeTo(points[l]) == slope1) {
+                            ls.add(new LineSegment(points[i], points[l]));
+                        }
+                    }
+                }
+            }
+        }
+
+        LineSegment[] ls2 = new LineSegment[ls.size()];
+
+        for (int i = 0; i < ls.size(); i++) {
+            ls2[i] = ls.get(i);
+        }
+
+        return ls2;
     }
 }

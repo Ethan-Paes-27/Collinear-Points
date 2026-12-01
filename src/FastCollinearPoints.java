@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 /******************************************************************************
  *  FastCollinearPoints.java                          *** STUDENT FILE ***
  *
@@ -43,7 +45,9 @@
  ******************************************************************************/
 public class FastCollinearPoints {
 
-    // TODO: add your instance variables here
+    Point[] p;
+    int size;
+    LineSegment[] ls;
 
     /**
      * Finds all maximal line segments containing 4 or more points.
@@ -53,22 +57,57 @@ public class FastCollinearPoints {
      *         or contains a repeated point
      */
     public FastCollinearPoints(Point[] points) {
-        // TODO
+        if (points == null) {
+            throw new IllegalArgumentException();
+        }
+
+        size = points.length;
+        p = new Point[size];
+
+
+        for (int i = 0; i < size; i++) {
+            if (points[i] != null) {
+                p[i] = points[i];
+            }
+            else {
+                throw new IllegalArgumentException();
+            }
+
+            for (int j = i-1; j >= 0; j--) {
+                if (p[j].compareTo(p[i]) == 0) {
+                    throw new IllegalArgumentException();
+                }
+            }
+        }
+
+        ls = solveSegments();
     }
 
     /**
      * Returns the number of line segments.
      */
     public int numberOfSegments() {
-        // TODO: replace this line with your code
-        return 0;
+        return ls.length;
     }
 
     /**
      * Returns the line segments, each one exactly once.
      */
     public LineSegment[] segments() {
-        // TODO: replace this line with your code
-        return new LineSegment[0];
+        return Arrays.copyOf(ls, ls.length);
+    }
+
+    private LineSegment[] solveSegments() {
+        Point[] dupe = Arrays.copyOf(p, p.length);
+
+        for (int i = 0 ; i < size; i++) {
+            Point main = p[i];
+
+            Arrays.sort(dupe, main.slopeOrder());
+
+
+        }
+
+        return null;
     }
 }
