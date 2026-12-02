@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Arrays;
 
 /******************************************************************************
@@ -64,7 +65,6 @@ public class FastCollinearPoints {
         size = points.length;
         p = new Point[size];
 
-
         for (int i = 0; i < size; i++) {
             if (points[i] != null) {
                 p[i] = points[i];
@@ -99,15 +99,46 @@ public class FastCollinearPoints {
 
     private LineSegment[] solveSegments() {
         Point[] dupe = Arrays.copyOf(p, p.length);
+        ArrayList<LineSegment> ls = new ArrayList<>();
 
         for (int i = 0 ; i < size; i++) {
             Point main = p[i];
 
             Arrays.sort(dupe, main.slopeOrder());
 
+            for (int j = 0; j < size; j++) {
+                double curr = main.slopeTo(dupe[j]);
 
+                int k = j+1;
+
+                while (k < size && Double.compare(curr, main.slopeTo(dupe[k])) == 0) {
+                    k++;
+                }
+
+                int count = k - j;
+
+                if (count >= 3) {
+                    Point[] collinear = new Point[count];
+
+                    if (k - j >= 0) System.arraycopy(dupe, j, collinear, 0, count);
+
+                    Arrays.sort(collinear);
+
+                    if (main.compareTo(collinear[0]) < 0) {
+                        ls.add(new LineSegment(main, collinear[collinear.length - 1]));
+                    }
+                }
+
+                j = k-1;
+            }
         }
 
-        return null;
+        LineSegment[] ls2 = new LineSegment[ls.size()];
+
+        for (int i = 0; i < ls.size(); i++) {
+            ls2[i] = ls.get(i);
+        }
+
+        return ls2;
     }
 }
